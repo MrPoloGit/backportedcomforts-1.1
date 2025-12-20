@@ -48,10 +48,8 @@ public static void DrawSmartCursor(SpriteBatch sb)
 
 public void PostDraw(Player P, SpriteBatch SB) {
     DrawSmartCursor(SB);
-	DrawDebug(SB);
+	// DrawDebug(SB);
 }
-
-// AutoDig code
 
 // bool trap = false;
 static bool smartCursor = false;

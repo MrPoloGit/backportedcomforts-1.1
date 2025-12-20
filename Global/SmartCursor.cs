@@ -1,4 +1,3 @@
-// AUTODIG CODE
 
 static bool smartCursor = false;
 Microsoft.Xna.Framework.Input.KeyboardState oldState = Microsoft.Xna.Framework.Input.Keyboard.GetState();
