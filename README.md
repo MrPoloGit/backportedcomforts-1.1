@@ -28,3 +28,8 @@ Mod for Terraria 1.1 that adds comfort of life features, such as 1 block walk up
 - Quick Stack nearby chests
 - NPC house flags
 - Grapple hook, pet, and light pet slots
+
+## Archive TO DO:
+- Remove prism
+- Decompile and find the rest of the mods
+- remove and seperate archives of tapi, TML
