@@ -1,6 +1,12 @@
 # Project1.1
 Mod for Terraria 1.1 that adds comfort of life features, such as 1 block walk up and smart cursor
 
+## Build Instructions
+1. Download or git clone into ModPacks folder
+2. Open ModPack Builder
+3. Select the number pertaining to Project1.1
+4. After ModPack Builder is done, Project1.1 can be used
+
 ## TO DO:
 
 ### Smart Cursor
