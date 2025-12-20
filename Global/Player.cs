@@ -1,11 +1,95 @@
+
 public static string debugText = "";
 public static bool SmartCursorShowing = false;
 public static int SmartCursorX = -1;
 public static int SmartCursorY = -1;
 
+private static List<Tuple<int, int>> targets = new List<Tuple<int, int>>();
+private static List<Tuple<int, int>> grappleTargets = new List<Tuple<int, int>>();
+private static List<Tuple<int, int>> points = new List<Tuple<int, int>>();
+private static List<Tuple<int, int>> endpoints = new List<Tuple<int, int>>();
+private static List<Tuple<int, int>> toRemove = new List<Tuple<int, int>>();
+private static List<Tuple<int, int>> targets2 = new List<Tuple<int, int>>();
+private static short sTileHeader = (short)0;
+
+// bool trap = false;
+static bool smartCursor = false;
+Microsoft.Xna.Framework.Input.KeyboardState oldState = Microsoft.Xna.Framework.Input.Keyboard.GetState();
+Microsoft.Xna.Framework.Input.KeyboardState tempState;
+
+public void UpdatePlayer(Player player)
+{
+    this.tempState = Microsoft.Xna.Framework.Input.Keyboard.GetState();
+
+    if (this.tempState.IsKeyDown(Microsoft.Xna.Framework.Input.Keys.LeftControl) && this.oldState.IsKeyUp(Microsoft.Xna.Framework.Input.Keys.LeftControl))
+    {
+        smartCursor = !smartCursor;
+    }
+
+    this.oldState = this.tempState;
+
+    SmartCursorLookup(player);
+    ModPlayer.debugText = smartCursor ? "On" : "Off";
+
+    StepUp(player);
+}
+
+# region StepUp
+public static void StepUp(Player player)
+{
+    const float StepHeight = 16f;
+    const float GroundCheckDistance = 20f;
+
+    // Must be moving horizontally
+    if (!player.controlLeft && !player.controlRight)
+        return;
+
+    // Don't step while holding down
+    if (player.controlDown)
+        return;
+
+    Vector2 position = player.position;
+    Vector2 velocity = player.velocity;
+
+    int width = player.width;
+    int height = player.height;
+
+    // Must be grounded
+    if (Collision.TileCollision(
+            position,
+            new Vector2(0f, GroundCheckDistance),
+            width,
+            height) == velocity)
+        return;
+
+    // Must be blocked horizontally
+    if (Collision.TileCollision(
+            position,
+            new Vector2(velocity.X, 0f),
+            width,
+            height) == velocity)
+        return;
+
+    // Check if stepping up clears the obstruction
+    if (Collision.TileCollision(
+            position + new Vector2(0f, -StepHeight),
+            new Vector2(velocity.X, 0f),
+            width,
+            height) != velocity)
+        return;
+
+    // Perform step
+    player.position.Y -= StepHeight;
+}
+#endregion
+
+public void PostDraw(Player P, SpriteBatch SB) {
+    DrawSmartCursor(SB);
+	// DrawDebug(SB);
+}
+
 public static void DrawDebug(SpriteBatch sb)
 {
-	// Draw debug info at 500, 500 on screen.
 	sb.DrawString(Main.fontMouseText, debugText, new Vector2(500f, 500f), Color.White);
 }
 
@@ -44,58 +128,6 @@ public static void DrawSmartCursor(SpriteBatch sb)
     sb.Draw(magicPixel, position + Vector2.UnitX * 16f, new Microsoft.Xna.Framework.Rectangle?(rectangle), Main.buffColor(newColor, R, G2, B2, A2) * num3, 0.0f, Vector2.Zero, new Vector2(2f, 16f), SpriteEffects.None, 0.0f);
     sb.Draw(magicPixel, position + Vector2.UnitY * -2f, new Microsoft.Xna.Framework.Rectangle?(rectangle), Main.buffColor(newColor, R, G2, B2, A2) * num3, 0.0f, Vector2.Zero, new Vector2(16f, 2f), SpriteEffects.None, 0.0f);
     sb.Draw(magicPixel, position + Vector2.UnitY * 16f, new Microsoft.Xna.Framework.Rectangle?(rectangle), Main.buffColor(newColor, R, G2, B2, A2) * num3, 0.0f, Vector2.Zero, new Vector2(16f, 2f), SpriteEffects.None, 0.0f);
-}
-
-public void PostDraw(Player P, SpriteBatch SB) {
-    DrawSmartCursor(SB);
-	// DrawDebug(SB);
-}
-
-// bool trap = false;
-static bool smartCursor = false;
-Microsoft.Xna.Framework.Input.KeyboardState oldState = Microsoft.Xna.Framework.Input.Keyboard.GetState();
-Microsoft.Xna.Framework.Input.KeyboardState tempState;
-
-// Helper methods
-
-private static List<Tuple<int, int>> targets = new List<Tuple<int, int>>();
-private static List<Tuple<int, int>> grappleTargets = new List<Tuple<int, int>>();
-private static List<Tuple<int, int>> points = new List<Tuple<int, int>>();
-private static List<Tuple<int, int>> endpoints = new List<Tuple<int, int>>();
-private static List<Tuple<int, int>> toRemove = new List<Tuple<int, int>>();
-private static List<Tuple<int, int>> targets2 = new List<Tuple<int, int>>();
-private static short sTileHeader = (short)0;
-
-public void UpdatePlayer(Player player)
-{
-    this.tempState = Microsoft.Xna.Framework.Input.Keyboard.GetState();
-
-    if (this.tempState.IsKeyDown(Microsoft.Xna.Framework.Input.Keys.LeftControl) && this.oldState.IsKeyUp(Microsoft.Xna.Framework.Input.Keys.LeftControl))
-    {
-        smartCursor = !smartCursor;
-    }
-
-    this.oldState = this.tempState;
-
-    SmartCursorLookup(player);
-    ModPlayer.debugText = smartCursor ? "On" : "Off";
-
-    if (player.controlLeft || player.controlRight)
-    {
-        if (Collision.TileCollision(player.position, new Vector2(0, 20), player.width, player.height) != player.velocity)
-        {
-            if (Collision.TileCollision(player.position, new Vector2(player.velocity.X, 0), player.width, player.height) != player.velocity)
-            {
-                if (Collision.TileCollision(player.position + new Vector2(0, -16), new Vector2(player.velocity.X, 0), player.width, player.height) == player.velocity)
-                {
-                    if (!player.controlDown)
-                    {
-                        player.position.Y -= 16;
-                    }
-                }
-            }
-        }
-    }
 }
 
 #region SmartCursorLookup
