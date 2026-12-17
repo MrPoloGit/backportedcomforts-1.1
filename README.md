@@ -2,8 +2,6 @@
 
 Mod for Terraria 1.1 that adds comfort of life features, such as 1 block walk up and smart cursor, download from the releases page.
 
-Possible new names, qualityoflife, smartcomforts, or backportedcomforts.
-
 ## Build Instructions
 1. Download or git clone into ModPacks folder
 2. Open ModPack Builder
