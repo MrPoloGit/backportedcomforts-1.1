@@ -1,4 +1,4 @@
-# Contributing to backportedcomforts
+# Contributing to backportedcomforts-1.1
 
 A tConfig mod for Terraria 1.1 that adds quality of life features. See `README.md` for what it does and `FUTURE.md` for what is planned.
 
